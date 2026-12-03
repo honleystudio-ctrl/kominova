@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KOMINOVA - Un espace pour découvrir, partager et rester connecté.">
+  <title>KOMINOVA — Votre espace de partage</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #0c0c0e;
+      color: #f5f5f5;
+      line-height: 1.6;
+    }
+    header {
+      background: #111114;
+      border-bottom: 1px solid #29292d;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .nav {
+      max-width: 1150px;
+      margin: auto;
+      padding: 17px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-size: 27px; font-weight: 900; letter-spacing: 2px; }
+    .logo span { color: #e53945; }
+    nav { display: flex; gap: 25px; }
+    nav a {
+      color: #ddd;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    nav a:hover { color: #ed414c; }
+    .hero {
+      min-height: 390px;
+      padding: 75px 22px;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(90deg, #080809 10%, #111114 65%, #292024);
+    }
+    .hero-content { max-width: 1100px; width: 100%; margin: auto; }
+    .tag { color: #ed414c; font-size: 12px; letter-spacing: 3px; font-weight: bold; }
+    h1 { font-size: clamp(40px, 8vw, 72px); line-height: 1.05; margin: 18px 0; }
+    h1 span { color: #e53945; }
+    .hero p { color: #bcbcc3; max-width: 520px; font-size: 17px; }
+    .button {
+      display: inline-block;
+      background: #e53945;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 4px;
+      margin-top: 25px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    main { max-width: 1150px; margin: auto; padding: 45px 22px; }
+    .section-title { margin-bottom: 25px; }
+    .section-title h2 { font-size: 27px; }
+    .section-title p { color: #999; font-size: 14px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    .post {
+      background: #17171b;
+      border: 1px solid #29292d;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .post img, .post video {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      display: block;
+      background: #29292d;
+    }
+    .post-content { padding: 17px; }
+    .category {
+      color: #ed414c;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .post h3 { margin: 8px 0; font-size: 18px; }
+    .post p { color: #aaa; font-size: 13px; }
+    .post-actions {
+      display: flex;
+      gap: 18px;
+      padding-top: 14px;
+      margin-top: 12px;
+      border-top: 1px solid #303035;
+    }
+    .post-actions button {
+      background: none;
+      border: none;
+      color: #ccc;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .post-actions button.liked { color: #ff5360; }
+    #about {
+      margin-top: 65px;
+      padding: 45px 30px;
+      background: #17171b;
+      border-left: 3px solid #e53945;
+      border-radius: 6px;
+    }
+    #about h2 { margin-bottom: 15px; }
+    #about p { color: #b5b5bd; max-width: 700px; }
+    footer {
+      text-align: center;
+      padding: 30px 15px;
+      color: #888;
+      border-top: 1px solid #29292d;
+      font-size: 13px;
+    }
+    @media(max-width: 750px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      nav { gap: 13px; }
+    }
+    @media(max-width: 520px) {
+      .grid { grid-template-columns: 1fr; }
+      .nav { padding: 15px; }
+      .logo { font-size: 23px; }
+      nav { gap: 12px; }
+      nav a { font-size: 12px; }
+      .hero { min-height: 340px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <div class="logo">KOMINO<span>VA</span></div>
+    <nav>
+      <a href="#grille">GRILLE PRINCIPALE</a>
+      <a href="#about">À PROPOS</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="tag">BIENVENUE DANS NOTRE UNIVERS</div>
+    <h1>Découvrez.<br>Partagez.<br><span>Connectez-vous.</span></h1>
+    <p>Un espace pour découvrir des images, des vidéos et des histoires qui méritent d'être partagées.</p>
+    <a href="#grille" class="button">Explorer les publications</a>
+  </div>
+</section>
+
+<main>
+  <section id="grille">
+    <div class="section-title">
+      <h2>GRILLE PRINCIPALE</h2>
+      <p>Découvrez nos dernières publications.</p>
+    </div>
+
+    <div class="grid">
+      <article class="post">
+        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=800" alt="Paysage naturel">
+        <div class="post-content">
+          <span class="category">Découverte</span>
+          <h3>Explorer le monde</h3>
+          <p>Chaque image raconte une histoire et révèle une nouvelle perspective.</p>
+          <div class="post-actions">
+            <button class="like">♡ J'aime <span>0</span></button>
+            <button class="share">↗ Partager</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="post">
+        <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=800" alt="Ciel étoilé">
+        <div class="post-content">
+          <span class="category">Inspiration</span>
+          <h3>Un autre regard</h3>
+          <p>Le monde est rempli de moments uniques à découvrir et à apprécier.</p>
+          <div class="post-actions">
+            <button class="like">♡ J'aime <span>0</span></button>
+            <button class="share">↗ Partager</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="post">
+        <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=800" alt="Lac et montagnes">
+        <div class="post-content">
+          <span class="category">Voyage</span>
+          <h3>Beauté de la nature</h3>
+          <p>Des paysages magnifiques qui nous invitent à voir plus loin.</p>
+          <div class="post-actions">
+            <button class="like">♡ J'aime <span>0</span></button>
+            <button class="share">↗ Partager</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2>À PROPOS DE KOMINOVA</h2>
+    <p>
+      KOMINOVA est un espace numérique dédié au partage et à la découverte.
+      Notre ambition est de créer un univers où les images, les vidéos et
+      les histoires rapprochent les personnes et ouvrent de nouvelles perspectives.
+    </p>
+    <a class="button" href="mailto:contact@kominova.com">Nous contacter</a>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 KOMINOVA. Tous droits réservés.</p>
+  <p>Un espace où chacun peut communiquer, partager et rester connecté.</p>
+</footer>
+
+<script>
+  document.querySelectorAll(".like").forEach(button => {
+    button.addEventListener("click", () => {
+      const count = button.querySelector("span");
+      const liked = button.classList.toggle("liked");
+      count.textContent = Number(count.textContent) + (liked ? 1 : -1);
+      button.firstChild.textContent = liked ? "♥ J'aime " : "♡ J'aime ";
+    });
+  });
+
+  document.querySelectorAll(".share").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (navigator.share) {
+        await navigator.share({title: "KOMINOVA", url: location.href});
+      } else {
+        await navigator.clipboard.writeText(location.href);
+        alert("Lien copié !");
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
