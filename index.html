@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c0c0e">
+<meta name="description" content="KOMINOVA – Un espace pour découvrir, partager et rester connecté.">
+<title>KOMINOVA — Découvrez et partagez</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+  --bg:#0c0c0e;
+  --surface:#151519;
+  --surface2:#1c1c21;
+  --border:#2b2b32;
+  --text:#f5f5f7;
+  --muted:#a3a3ad;
+  --red:#e53945;
+  --red2:#ff5965;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.6;
+}
+a{color:inherit}
+header{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:rgba(15,15,18,.96);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(12px);
+}
+.nav{
+  max-width:1250px;
+  margin:auto;
+  min-height:72px;
+  padding:12px 22px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+.logo{
+  font-size:27px;
+  font-weight:900;
+  letter-spacing:2px;
+  text-decoration:none;
+}
+.logo span{color:var(--red)}
+nav{display:flex;align-items:center;gap:25px}
+nav a{
+  text-decoration:none;
+  color:#d7d7dc;
+  font-size:13px;
+  font-weight:bold;
+  letter-spacing:.5px;
+}
+nav a:hover{color:var(--red2)}
+.hero{
+  min-height:390px;
+  padding:75px 22px;
+  display:flex;
+  align-items:center;
+  background:
+    radial-gradient(ellipse at 85% 40%,rgba(229,57,69,.16),transparent 42%),
+    linear-gradient(120deg,#09090b,#171418 75%,#241519);
+  border-bottom:1px solid var(--border);
+}
+.hero-content{max-width:1200px;width:100%;margin:auto}
+.tag{
+  color:var(--red2);
+  font-size:11px;
+  letter-spacing:3px;
+  font-weight:bold;
+}
+h1{
+  font-size:clamp(42px,7vw,72px);
+  line-height:1.04;
+  margin:20px 0;
+  letter-spacing:-2px;
+}
+h1 span{color:var(--red)}
+.hero p{color:#c1c1c8;max-width:550px;font-size:16px}
+.button{
+  display:inline-block;
+  background:var(--red);
+  color:white;
+  padding:12px 22px;
+  border-radius:5px;
+  margin-top:25px;
+  text-decoration:none;
+  font-weight:bold;
+  border:0;
+  cursor:pointer;
+}
+.button:hover{background:#c92d39}
+main{max-width:1250px;margin:auto;padding:48px 22px 65px}
+.section-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:15px;
+  margin-bottom:27px;
+}
+.section-heading h2{font-size:26px;letter-spacing:.5px}
+.section-heading p{font-size:13px;color:var(--muted)}
+.section-label{
+  color:var(--red2);
+  font-size:10px;
+  letter-spacing:2px;
+  font-weight:bold;
+  margin-bottom:5px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:24px;
+  align-items:start;
+}
+.post{
+  min-width:0;
+  overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  transition:transform .2s,border-color .2s;
+}
+.post:hover{
+  transform:translateY(-3px);
+  border-color:#55505a;
+}
+.post-media{
+  width:100%;
+  aspect-ratio:4/3;
+  background:#222228;
+  overflow:hidden;
+}
+.post-media img,.post-media video{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.post-content{padding:18px}
+.post-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:9px;
+}
+.category{
+  color:var(--red2);
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:1.2px;
+  text-transform:uppercase;
+}
+.post-date{color:#777780;font-size:10px}
+.post h3{
+  font-size:19px;
+  line-height:1.35;
+  margin-bottom:9px;
+  overflow-wrap:anywhere;
+}
+.post-description{
+  color:#b7b7c0;
+  font-size:13px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.post-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  border-top:1px solid var(--border);
+  margin-top:17px;
+  padding-top:13px;
+}
+.post-actions button{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  color:#dddde3;
+  border-radius:6px;
+  padding:8px 10px;
+  cursor:pointer;
+  font-size:12px;
+}
+.post-actions button:hover,
+.post-actions button.liked{color:var(--red2);border-color:var(--red)}
+.post-actions button:disabled{opacity:.5;cursor:wait}
+.comments-area{
+  border-top:1px solid var(--border);
+  margin-top:15px;
+  padding-top:15px;
+}
+.comments-area[hidden]{display:none}
+.comments-title{font-size:14px;margin-bottom:12px}
+.comment{
+  background:#1b1b20;
+  border:1px solid #303038;
+  border-radius:7px;
+  padding:11px;
+  margin:9px 0;
+}
+.comment-head{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  align-items:center;
+}
+.comment strong{font-size:12px;color:#fff}
+.comment-date{font-size:10px;color:#85858f}
+.comment p{
+  margin-top:5px;
+  font-size:13px;
+  color:#c5c5cc;
+  overflow-wrap:anywhere;
+}
+.reply-button{
+  margin-top:8px;
+  background:none;
+  border:0;
+  color:var(--red2);
+  font-size:11px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.replies{
+  margin:10px 0 0 12px;
+  padding-left:10px;
+  border-left:2px solid #49404a;
+}
+.comment-form{
+  display:grid;
+  gap:8px;
+  margin-top:13px;
+}
+.comment-form input,.comment-form textarea{
+  width:100%;
+  padding:11px;
+  background:#101014;
+  color:white;
+  border:1px solid #3b3b43;
+  border-radius:6px;
+  font:inherit;
+  font-size:13px;
+}
+.comment-form textarea{min-height:75px;resize:vertical}
+.comment-form button{
+  justify-self:start;
+  background:var(--red);
+  border:0;
+  color:white;
+  border-radius:5px;
+  padding:10px 15px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.comment-form button:disabled{opacity:.5}
+.reply-form{margin:10px 0 5px}
+.empty-comments,.empty-feed{
+  color:var(--muted);
+  font-size:13px;
+  padding:15px;
+  text-align:center;
+}
+#feedMessage{
+  color:var(--muted);
+  padding:30px 15px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:9px;
+  text-align:center;
+  grid-column:1/-1;
+}
+footer{
+  border-top:1px solid var(--border);
+  padding:28px 15px;
+  text-align:center;
+  color:#85858f;
+  font-size:12px;
+}
+footer p{margin:5px}
+footer a{color:var(--red2);text-decoration:none}
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .nav{min-height:65px;padding:12px 15px}
+  .logo{font-size:23px}
+  nav{gap:13px}
+  nav a{font-size:10px}
+  .hero{min-height:340px;padding:60px 20px}
+  h1{letter-spacing:-1px}
+  main{padding:35px 14px 50px}
+  .grid{grid-template-columns:1fr;gap:18px}
+  .post-media{aspect-ratio:4/3}
+  .section-heading{align-items:start;flex-direction:column}
+  .section-heading h2{font-size:23px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html">KOMINO<span>VA</span></a>
+    <nav>
+      <a href="index.html">GRILLE PRINCIPALE</a>
+      <a href="about.html">À PROPOS</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-content">
+    <div class="tag">BIENVENUE DANS NOTRE UNIVERS</div>
+    <h1>Découvrez.<br>Partagez.<br><span>Connectez-vous.</span></h1>
+    <p>
+      Un espace pour découvrir des images, des vidéos et des histoires
+      qui méritent d'être partagées.
+    </p>
+    <a href="#grille" class="button">Explorer les publications</a>
+  </div>
+</section>
+
+<main>
+  <section id="grille">
+    <div class="section-heading">
+      <div>
+        <div class="section-label">L'UNIVERS KOMINOVA</div>
+        <h2>GRILLE PRINCIPALE</h2>
+        <p>Découvrez nos dernières publications.</p>
+      </div>
+    </div>
+
+    <div class="grid" id="postsGrid">
+      <div id="feedMessage">Chargement des publications...</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 KOMINOVA. Tous droits réservés.</p>
+  <p>Un espace où chacun peut communiquer, partager et rester connecté.</p>
+  <p>Contact : <a href="mailto:honleystudio@gmail.com">honleystudio@gmail.com</a></p>
+</footer>
+
+<script>
+/* CONNEXION SUPABASE */
+const SUPABASE_URL = "https://hgaexzykqidavddifkdr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_09W3S6wXIvxhmi6d_nWbyQ_MhhGFnZD";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const grid = document.getElementById("postsGrid");
+
+/* IDENTIFIANT ANONYME POUR LES LIKES */
+function getVisitorId(){
+  let id = localStorage.getItem("kominova_visitor_id");
+  if(!id){
+    id = crypto.randomUUID();
+    localStorage.setItem("kominova_visitor_id",id);
+  }
+  return id;
+}
+const visitorId = getVisitorId();
+
+/* MESSAGES */
+function showFeedMessage(message){
+  grid.replaceChildren();
+  const box = document.createElement("div");
+  box.id = "feedMessage";
+  box.textContent = message;
+  grid.appendChild(box);
+}
+
+/* DATE */
+function formatDate(value){
+  if(!value) return "";
+  const date = new Date(value);
+  if(Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("fr-FR",{
+    day:"numeric",month:"short",year:"numeric"
+  });
+}
+
+/* MÉDIAS */
+function createMedia(post){
+  if(!post.media_url) return null;
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "post-media";
+
+  if(post.media_type === "video"){
+    const video = document.createElement("video");
+    video.src = post.media_url;
+    video.controls = true;
+    video.preload = "metadata";
+    video.playsInline = true;
+    wrapper.appendChild(video);
+  }else{
+    const image = document.createElement("img");
+    image.src = post.media_url;
+    image.alt = post.title || "Publication KOMINOVA";
+    image.loading = "lazy";
+    wrapper.appendChild(image);
+  }
+  return wrapper;
+}
+
+/* CHARGER LES COMMENTAIRES ET LES RÉPONSES */
+async function loadComments(postId,container){
+  const list = container.querySelector(".comments-list");
+  if(!list) return;
+
+  list.replaceChildren();
+  const loading = document.createElement("p");
+  loading.className = "empty-comments";
+  loading.textContent = "Chargement des commentaires...";
+  list.appendChild(loading);
+
+  const {data,error} = await db
+    .from("comments")
+    .select("id,post_id,parent_id,author_name,content,created_at")
+    .eq("post_id",postId)
+    .order("created_at",{ascending:true});
+
+  list.replaceChildren();
+
+  if(error){
+    const message = document.createElement("p");
+    message.className = "empty-comments";
+    message.textContent = "Impossible de charger les commentaires.";
+    list.appendChild(message);
+    console.error(error);
+    return;
+  }
+
+  if(!data || !data.length){
+    const empty = document.createElement("p");
+    empty.className = "empty-comments";
+    empty.textContent = "Soyez le premier à commenter.";
+    list.appendChild(empty);
+    return;
+  }
+
+  const byParent = new Map();
+  data.forEach(comment=>{
+    const key = comment.parent_id || "root";
+    if(!byParent.has(key)) byParent.set(key,[]);
+    byParent.get(key).push(comment);
+  });
+
+  function renderComment(comment,level){
+    const item = document.createElement("div");
+    item.className = "comment";
+
+    const head = document.createElement("div");
+    head.className = "comment-head";
+
+    const author = document.createElement("strong");
+    author.textContent = comment.author_name || "Visiteur";
+
+    const date = document.createElement("span");
+    date.className = "comment-date";
+    date.textContent = formatDate(comment.created_at);
+
+    head.append(author,date);
+
+    const message = document.createElement("p");
+    message.textContent = comment.content;
+
+    item.append(head,message);
+
+    const reply = document.createElement("button");
+    reply.type = "button";
+    reply.className = "reply-button";
+    reply.textContent = "Répondre";
+    item.appendChild(reply);
+
+    const replies = document.createElement("div");
+    replies.className = "replies";
+
+    const replyForm = document.createElement("form");
+    replyForm.className = "comment-form reply-form";
+    replyForm.hidden = true;
+
+    const replyName = document.createElement("input");
+    replyName.placeholder = "Votre nom";
+    replyName.maxLength = 80;
+    replyName.required = true;
+
+    const replyText = document.createElement("textarea");
+    replyText.placeholder = "Votre réponse...";
+    replyText.maxLength = 2000;
+    replyText.required = true;
+
+    const replySend = document.createElement("button");
+    replySend.type = "submit";
+    replySend.textContent = "Envoyer la réponse";
+
+    replyForm.append(replyName,replyText,replySend);
+
+    reply.addEventListener("click",()=>{
+      replyForm.hidden = !replyForm.hidden;
+    });
+
+    replyForm.addEventListener("submit",async event=>{
+      event.preventDefault();
+      await submitComment(
+        postId,replyName,replyText,replySend,comment.id
+      );
+      await loadComments(postId,container);
+    });
+
+    item.append(replyForm,replies);
+
+    const children = byParent.get(comment.id) || [];
+    children.forEach(child=>{
+      replies.appendChild(renderComment(child,level+1));
+    });
+
+    return item;
+  }
+
+  (byParent.get("root") || []).forEach(comment=>{
+    list.appendChild(renderComment(comment,0));
+  });
+}
+
+/* ENVOYER UN COMMENTAIRE OU UNE RÉPONSE */
+async function submitComment(postId,name,content,button,parentId=null){
+  const author = name.value.trim();
+  const message = content.value.trim();
+
+  if(!author || !message){
+    alert("Veuillez remplir votre nom et votre commentaire.");
+    return false;
+  }
+  if(author.length > 80 || message.length > 2000){
+    alert("Votre nom ou votre commentaire est trop long.");
+    return false;
+  }
+
+  button.disabled = true;
+  button.textContent = "Envoi...";
+
+  try{
+    const {error} = await db.from("comments").insert({
+      post_id:postId,
+      parent_id:parentId,
+      author_name:author,
+      content:message,
+      status:"approved"
+    });
+
+    if(error) throw error;
+
+    name.value = "";
+    content.value = "";
+    return true;
+  }catch(error){
+    alert("Impossible d'envoyer le commentaire : " + error.message);
+    console.error(error);
+    return false;
+  }finally{
+    button.disabled = false;
+    button.textContent = parentId ? "Envoyer la réponse" : "Envoyer";
+  }
+}
+
+/* LIKES */
+async function refreshLikeCount(postId,button,countElement){
+  const {data,error} = await db
+    .from("likes")
+    .select("visitor_id")
+    .eq("post_id",postId);
+
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  countElement.textContent = data.length;
+  const liked = data.some(item=>item.visitor_id === visitorId);
+  button.classList.toggle("liked",liked);
+  button.firstChild.textContent = liked ? "♥ J'aime " : "♡ J'aime ";
+}
+
+async function toggleLike(postId,button,countElement){
+  button.disabled = true;
+
+  try{
+    const {data:existing,error:findError} = await db
+      .from("likes")
+      .select("post_id")
+      .eq("post_id",postId)
+      .eq("visitor_id",visitorId);
+
+    if(findError) throw findError;
+
+    if(existing.length){
+      const {error} = await db.from("likes")
+        .delete()
+        .eq("post_id",postId)
+        .eq("visitor_id",visitorId);
+      if(error) throw error;
+    }else{
+      const {error} = await db.from("likes").insert({
+        post_id:postId,
+        visitor_id:visitorId
+      });
+      if(error) throw error;
+    }
+
+    await refreshLikeCount(postId,button,countElement);
+  }catch(error){
+    alert("Impossible de modifier le J'aime : " + error.message);
+    console.error(error);
+  }finally{
+    button.disabled = false;
+  }
+}
+
+/* PARTAGER */
+async function sharePost(post){
+  const shareData = {
+    title:post.title || "KOMINOVA",
+    text:post.description || "Découvrez cette publication sur KOMINOVA.",
+    url:location.href.split("#")[0]
+  };
+
+  try{
+    if(navigator.share){
+      await navigator.share(shareData);
+    }else if(navigator.clipboard){
+      await navigator.clipboard.writeText(shareData.url);
+      alert("Lien copié !");
+    }else{
+      alert("Le partage n'est pas disponible sur cet appareil.");
+    }
+  }catch(error){
+    if(error.name !== "AbortError"){
+      alert("Impossible de partager cette publication.");
+    }
+  }
+}
+
+/* CRÉER UNE CARTE */
+function createPostCard(post){
+  const card = document.createElement("article");
+  card.className = "post";
+
+  const media = createMedia(post);
+  if(media) card.appendChild(media);
+
+  const content = document.createElement("div");
+  content.className = "post-content";
+
+  const top = document.createElement("div");
+  top.className = "post-top";
+
+  const category = document.createElement("span");
+  category.className = "category";
+  category.textContent = post.category || "Général";
+
+  const date = document.createElement("span");
+  date.className = "post-date";
+  date.textContent = formatDate(post.created_at);
+
+  top.append(category,date);
+
+  const title = document.createElement("h3");
+  title.textContent = post.title || "Publication KOMINOVA";
+
+  const description = document.createElement("p");
+  description.className = "post-description";
+  description.textContent = post.description || "";
+
+  content.append(top,title,description);
+
+  const actions = document.createElement("div");
+  actions.className = "post-actions";
+
+  const like = document.createElement("button");
+  like.type = "button";
+  like.textContent = "♡ J'aime ";
+
+  const count = document.createElement("span");
+  count.textContent = "0";
+  like.appendChild(count);
+
+  like.addEventListener("click",()=>{
+    toggleLike(post.id,like,count);
+  });
+
+  const share = document.createElement("button");
+  share.type = "button";
+  share.textContent = "↗ Partager";
+  share.addEventListener("click",()=>sharePost(post));
+
+  const commentToggle = document.createElement("button");
+  commentToggle.type = "button";
+  commentToggle.textContent = "💬 Commentaires";
+
+  actions.append(like,share,commentToggle);
+  content.appendChild(actions);
+
+  const commentsArea = document.createElement("div");
+  commentsArea.className = "comments-area";
+  commentsArea.hidden = true;
+
+  const heading = document.createElement("h4");
+  heading.className = "comments-title";
+  heading.textContent = "Commentaires et réponses";
+
+  const commentsList = document.createElement("div");
+  commentsList.className = "comments-list";
+
+  const form = document.createElement("form");
+  form.className = "comment-form";
+
+  const name = document.createElement("input");
+  name.type = "text";
+  name.placeholder = "Votre nom";
+  name.maxLength = 80;
+  name.required = true;
+
+  const text = document.createElement("textarea");
+  text.placeholder = "Écrire un commentaire...";
+  text.maxLength = 2000;
+  text.required = true;
+
+  const send = document.createElement("button");
+  send.type = "submit";
+  send.textContent = "Envoyer";
+
+  form.append(name,text,send);
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const success = await submitComment(post.id,name,text,send);
+    if(success) await loadComments(post.id,commentsArea);
+  });
+
+  commentsArea.append(heading,commentsList,form);
+
+  commentToggle.addEventListener("click",async()=>{
+    commentsArea.hidden = !commentsArea.hidden;
+    if(!commentsArea.hidden){
+      await loadComments(post.id,commentsArea);
+    }
+  });
+
+  content.appendChild(commentsArea);
+  card.appendChild(content);
+
+  refreshLikeCount(post.id,like,count);
+  return card;
+}
+
+/* CHARGER LES PUBLICATIONS */
+async function loadPosts(){
+  showFeedMessage("Chargement des publications...");
+
+  try{
+    const {data,error} = await db
+      .from("posts")
+      .select("id,title,description,media_url,media_type,category,status,created_at")
+      .eq("status","published")
+      .order("created_at",{ascending:false});
+
+    if(error) throw error;
+
+    grid.replaceChildren();
+
+    if(!data || !data.length){
+      showFeedMessage("Aucune publication pour le moment. Revenez bientôt !");
+      return;
+    }
+
+    data.forEach(post=>{
+      grid.appendChild(createPostCard(post));
+    });
+  }catch(error){
+    showFeedMessage("Impossible de charger les publications. Vérifiez la connexion à Supabase.");
+    console.error("Erreur KOMINOVA :",error);
+  }
+}
+
+/* MISE À JOUR EN TEMPS RÉEL */
+db.channel("kominova-publications")
+  .on("postgres_changes",{
+    event:"*",
+    schema:"public",
+    table:"posts"
+  },()=>{
+    loadPosts();
+  })
+  .subscribe();
+
+/* CHARGEMENT INITIAL */
+loadPosts();
+</script>
+
+</body>
+  </html>
