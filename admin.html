@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<meta name="description" content="Espace privé d'administration de KOMINOVA.">
+<title>Administration — KOMINOVA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#09090b;--side:#101014;--surface:#141419;--surface2:#1b1b22;--line:#2b2b34;--text:#f5f5f7;--muted:#a5a5af;--red:#e11d35;--red2:#ff5368;--green:#42c98a;--amber:#e8b45a;--max:1440px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}.hidden,[hidden]{display:none!important}
+.layout{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{position:sticky;top:0;height:100vh;background:var(--side);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;z-index:20}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px 28px;font-size:20px;font-weight:950;letter-spacing:.12em}.brand-mark{width:34px;height:34px;border-radius:9px;background:var(--red);display:grid;place-items:center;color:white;letter-spacing:0}
+.side-label{padding:0 11px;color:#73737e;font-size:9px;letter-spacing:.17em;font-weight:900;margin:9px 0}
+.nav-list{display:grid;gap:5px}.nav-item{width:100%;border:0;background:transparent;color:#b9b9c2;text-align:left;border-radius:8px;padding:11px 12px;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:750}
+.nav-item .ico{width:20px;text-align:center;font-size:16px;color:#8c8c97}.nav-item:hover,.nav-item.active{background:#29151a;color:#fff}.nav-item.active .ico{color:#ff7183}
+.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}.user-mini{padding:9px 10px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.user-mini strong{display:block;color:#eee;font-size:12px;margin-bottom:3px}
+.main{min-width:0}.topbar{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:#0c0c0f;position:sticky;top:0;z-index:10}
+.breadcrumb{font-size:12px;color:var(--muted)}.breadcrumb strong{color:white}.top-actions{display:flex;align-items:center;gap:10px}
+.top-link,.logout{border:1px solid #3a3a43;background:#17171c;color:#eee;border-radius:7px;padding:9px 12px;font-size:11px;font-weight:800}.top-link:hover{background:#fff;color:#111}.logout{border-color:#57232b;color:#ff9aa5}.logout:hover{background:#4a1720}
+.content{max-width:var(--max);margin:auto;padding:30px 32px 60px}.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:25px}.eyebrow{font-size:9px;letter-spacing:.19em;color:#ff7486;font-weight:950;text-transform:uppercase}.page-head h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.045em;margin:5px 0}.page-head p{color:var(--muted);font-size:12px}.head-date{font-size:11px;color:#888894;border:1px solid var(--line);padding:9px 12px;border-radius:7px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin-bottom:24px}.stat{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:17px 18px;min-width:0}.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}.stat-icon{width:30px;height:30px;border-radius:8px;background:#e11d351b;color:#ff7183;display:grid;place-items:center;font-size:15px}.stat strong{display:block;font-size:27px;line-height:1.2;margin-top:12px;letter-spacing:-.04em}.stat small{display:block;color:#858590;font-size:10px;margin-top:4px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:21px;margin-bottom:18px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:17px}.panel h2{font-size:16px;letter-spacing:-.02em}.panel-sub{font-size:11px;color:var(--muted);margin-top:3px}
+.btn{border:0;border-radius:7px;padding:10px 14px;background:var(--red);color:white;font-size:11px;font-weight:900;min-height:38px}.btn:hover{background:#c9162d}.btn:disabled{opacity:.5;cursor:wait}.btn.secondary{background:#26262e;border:1px solid #3b3b45;color:#eee}.btn.secondary:hover{background:#33333c}.btn.danger{background:#4a1820;border:1px solid #712832;color:#ffabb3}.btn.danger:hover{background:#70202b}.btn.ghost{background:transparent;border:1px solid #3b3b45;color:#ddd}
+label{display:block;font-size:11px;font-weight:800;color:#d8d8df;margin:14px 0 7px}input,textarea,select{width:100%;background:#0d0d11;color:#f7f7f8;border:1px solid #3a3a44;border-radius:7px;padding:11px 12px;font-size:13px;outline:none}input:focus,textarea:focus,select:focus{border-color:#bd3448;box-shadow:0 0 0 3px #e11d3517}textarea{min-height:120px;resize:vertical}input[type=file]{padding:10px}input[type=file]::file-selector-button{background:#2b2b33;color:#fff;border:0;border-radius:5px;padding:7px 10px;margin-right:10px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.field-full{grid-column:1/-1}.hint{color:#858590;font-size:10px;margin-top:6px;line-height:1.5}
+.form-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:19px}.notice{padding:11px 13px;border-radius:7px;margin:12px 0;font-size:12px;background:#25252d;color:#ddd;overflow-wrap:anywhere}.notice.error{background:#421d24;color:#ffd4d9;border:1px solid #70303a}.notice.success{background:#173326;color:#c9f3dc;border:1px solid #285c43}
+.media-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:10px;margin-top:13px}.media-card{overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#1d1d23;min-width:0}.media-card img,.media-card video{width:100%;height:105px;display:block;object-fit:cover;background:#09090b}.media-actions{display:flex;gap:5px;padding:7px}.media-actions button{flex:1;min-width:0;padding:6px 4px;background:#33333c;color:white;border:0;border-radius:5px;font-size:10px}.media-name{font-size:9px;color:#aaa;padding:0 7px 8px;overflow-wrap:anywhere}
+.toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.toolbar input{max-width:270px}.toolbar select{width:auto;min-width:135px}
+.views-daily{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;align-items:end;min-height:150px}.view-day{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;min-width:0;height:140px}.view-bar{width:100%;max-width:30px;min-height:3px;background:linear-gradient(180deg,#ff6478,#b71931);border-radius:5px 5px 2px 2px}.view-day small{font-size:9px;color:var(--muted)}.view-day strong{font-size:9px;color:#eee}.post-list{display:grid;gap:9px}.post-row{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:13px;padding:11px;background:#1b1b21;border:1px solid #303039;border-radius:9px;min-width:0}.post-thumb{width:68px;height:60px;border-radius:6px;object-fit:cover;background:#09090b}.post-info{min-width:0}.post-info strong{display:block;font-size:12px;overflow-wrap:anywhere}.post-info small{display:block;color:#9696a0;font-size:10px;margin-top:4px}.status{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:999px;font-size:9px;font-weight:900;margin-top:6px}.status.published{background:#173b2c;color:#7fe1ae}.status.draft{background:#3a301b;color:#f0cc7c}.post-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.post-actions button{font-size:10px;padding:7px 9px;min-height:32px}
+.comment-list{display:grid;gap:9px}.comment-row{background:#1b1b21;border:1px solid #303039;border-radius:8px;padding:13px}.comment-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.comment-top strong{font-size:12px}.comment-top small{font-size:10px;color:#8e8e98}.comment-text{font-size:12px;color:#c9c9d0;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}.comment-meta{font-size:10px;color:#9999a2}.comment-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.comment-actions button{font-size:10px;padding:7px 10px}
+.empty{padding:24px;text-align:center;color:#888894;font-size:12px;border:1px dashed #383840;border-radius:8px}
+.login-wrap{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:30px 16px}.login-card{width:min(100%,420px);background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:27px;box-shadow:0 24px 70px #0008}.login-card h1{font-size:24px;margin:14px 0 5px}.login-card p{font-size:12px;color:var(--muted)}.login-card .btn{width:100%;margin-top:18px;min-height:44px}.login-brand{font-size:23px;font-weight:950;letter-spacing:.12em}.login-brand span{color:var(--red2)}
+.login-error{color:#ff9da8;font-size:11px;margin-top:10px;min-height:16px}
+.mobile-brand{display:none}
+@media(max-width:1050px){.layout{grid-template-columns:205px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.content{padding:25px 22px}.topbar{padding:0 22px}}
+@media(max-width:720px){
+ .layout{display:block}.sidebar{position:relative;height:auto;padding:10px 13px;border-right:0;border-bottom:1px solid var(--line);display:block}
+ .brand{padding:0 4px 10px;font-size:18px}.brand-mark{width:30px;height:30px}
+ .side-label,.side-bottom{display:none}.nav-list{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px;scrollbar-width:none}.nav-list::-webkit-scrollbar{display:none}
+ .nav-item{width:auto;white-space:nowrap;padding:8px 10px;font-size:10px;gap:7px}.nav-item .ico{font-size:13px;width:auto}
+ .topbar{height:54px;padding:0 14px}.breadcrumb{font-size:10px}.top-link,.logout{padding:7px 9px;font-size:10px}
+ .content{padding:21px 13px 45px}.page-head{align-items:flex-start;flex-direction:column;margin-bottom:18px}.head-date{display:none}
+ .stats{gap:8px}.views-daily{grid-template-columns:repeat(5,minmax(0,1fr))}.stat{padding:12px}.stat strong{font-size:23px}.stat-top{font-size:9px}.stat-icon{width:26px;height:26px}
+ .panel{padding:15px;margin-bottom:13px}.panel-head{align-items:flex-start;flex-direction:column}
+ .form-grid{grid-template-columns:1fr}.field-full{grid-column:auto}
+ .post-row{grid-template-columns:55px minmax(0,1fr);gap:10px}.post-thumb{width:55px;height:55px}.post-actions{grid-column:1/-1;justify-content:stretch}.post-actions button{flex:1;min-height:38px}
+ .toolbar{width:100%}.toolbar input,.toolbar select{max-width:none;flex:1;min-width:0}
+ .media-preview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .login-wrap{min-height:calc(100vh - 125px);padding:20px 13px}.login-card{padding:22px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+ <a class="brand" href="index.html"><span class="brand-mark">K</span><span>KOMINOVA</span></a>
+ <div class="side-label">ESPACE DE GESTION</div>
+ <nav class="nav-list" aria-label="Menu administration">
+  <button class="nav-item active" data-view="dashboard"><span class="ico">▦</span>Vue d’ensemble</button>
+  <button class="nav-item" data-view="editor"><span class="ico">＋</span>Nouvelle publication</button>
+  <button class="nav-item" data-view="posts"><span class="ico">▤</span>Publications</button>
+  <button class="nav-item" data-view="comments"><span class="ico">☰</span>Commentaires</button>
+  <button class="nav-item" data-view="analytics"><span class="ico">◷</span>Statistiques</button>
+ </nav>
+ <div class="side-bottom"><div class="user-mini"><strong id="sideUser">Administrateur</strong>Compte sécurisé KOMINOVA</div></div>
+</aside>
+<div class="main">
+ <header class="topbar"><div class="breadcrumb">KOMINOVA <span style="color:#656570">/</span> <strong id="crumb">Vue d’ensemble</strong></div><div class="top-actions"><a class="top-link" href="index.html">Voir le site ↗</a><button class="logout" id="logoutBtn" hidden>Déconnexion</button></div></header>
+
+ <section id="loginPanel" class="login-wrap">
+  <form id="loginForm" class="login-card">
+   <div class="login-brand">KOMINO<span>VA</span></div>
+   <h1>Bienvenue dans l’administration</h1>
+   <p>Connectez-vous avec votre compte administrateur autorisé.</p>
+   <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required value="honleystudio@gmail.com">
+   <label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required>
+   <button class="btn" id="loginBtn" type="submit">Se connecter</button>
+   <div id="loginError" class="login-error" role="alert"></div>
+  </form>
+ </section>
+
+ <main id="adminApp" class="content" hidden>
+  <div class="page-head"><div><div class="eyebrow">CENTRE DE CONTRÔLE</div><h1 id="pageTitle">Vue d’ensemble</h1><p id="pageSubtitle">Suivez et gérez l’activité éditoriale de KOMINOVA.</p></div><div class="head-date" id="todayDate"></div></div>
+
+  <section id="dashboardView" class="view">
+   <div class="stats">
+    <article class="stat"><div class="stat-top">Publications publiées <span class="stat-icon">▤</span></div><strong id="statPublished">—</strong><small>Contenus visibles sur le site</small></article>
+    <article class="stat"><div class="stat-top">Brouillons <span class="stat-icon">◷</span></div><strong id="statDrafts">—</strong><small>Contenus en préparation</small></article>
+    <article class="stat"><div class="stat-top">Commentaires <span class="stat-icon">☰</span></div><strong id="statComments">—</strong><small>Commentaires enregistrés</small></article>
+    <article class="stat"><div class="stat-top">Réactions <span class="stat-icon">♡</span></div><strong id="statLikes">—</strong><small>J’aime sur les publications</small></article>
+    <article class="stat"><div class="stat-top">Vues totales <span class="stat-icon">◉</span></div><strong id="statViews">—</strong><small>Lectures enregistrées</small></article>
+    <article class="stat"><div class="stat-top">Vues · 7 jours <span class="stat-icon">↗</span></div><strong id="statWeekViews">—</strong><small>Activité récente</small></article>
+   </div>
+   <section class="panel">
+    <div class="panel-head"><div><h2>Accès rapides</h2><p class="panel-sub">Les actions principales de votre média.</p></div></div>
+    <div class="toolbar"><button class="btn" data-go="editor">＋ Créer une publication</button><button class="btn secondary" data-go="posts">Gérer les publications</button><button class="btn secondary" data-go="comments">Gérer les commentaires</button></div>
+   </section>
+   <section class="panel"><div class="panel-head"><div><h2>Activité récente</h2><p class="panel-sub">Les dernières publications et leurs statuts.</p></div><button class="btn secondary" data-go="posts">Tout afficher</button></div><div id="recentPosts" class="post-list"><div class="empty">Chargement…</div></div></section>
+  </section>
+
+
+  <section id="analyticsView" class="view" hidden>
+   <section class="stats">
+    <article class="stat"><div class="stat-top">Vues · 30 jours <span class="stat-icon">◉</span></div><strong id="analytics30">—</strong><small>Vues sur les 30 derniers jours</small></article>
+    <article class="stat"><div class="stat-top">Vues totales <span class="stat-icon">▤</span></div><strong id="analyticsAll">—</strong><small>Depuis l’activation du compteur</small></article>
+    <article class="stat"><div class="stat-top">Visiteurs estimés <span class="stat-icon">◌</span></div><strong id="analyticsVisitors">—</strong><small>Navigateurs distincts sur 30 jours</small></article>
+   </section>
+   <section class="panel"><div class="panel-head"><div><h2>Publications les plus vues</h2><p class="panel-sub">Classement sur les 30 derniers jours.</p></div><button class="btn secondary" id="refreshAnalyticsBtn">Actualiser</button></div><div id="topViewedPosts" class="post-list"><div class="empty">Chargement…</div></div></section>
+   <section class="panel"><div class="panel-head"><div><h2>Activité des 30 derniers jours</h2><p class="panel-sub">Nombre de vues enregistrées par jour.</p></div></div><div id="viewsDaily" class="views-daily"><div class="empty">Chargement…</div></div></section>
+   <p id="analyticsNotice" class="notice" hidden></p>
+  </section>
+
+  <section id="editorView" class="view" hidden>
+   <section class="panel">
+    <div class="panel-head"><div><h2 id="editorTitle">Créer une publication</h2><p class="panel-sub">Ajoutez un contenu, organisez ses médias puis publiez-le ou gardez-le en brouillon.</p></div><button class="btn secondary" id="resetEditorBtn" type="button">Réinitialiser</button></div>
+    <form id="postForm">
+     <input type="hidden" id="editingId">
+     <div class="form-grid">
+      <div class="field-full"><label for="postTitle">Titre de la publication *</label><input id="postTitle" maxlength="180" required placeholder="Saisissez un titre clair et accrocheur"></div>
+      <div><label for="postCategory">Catégorie</label><select id="postCategory"><option>Général</option><option>Actualités</option><option>Culture</option><option>Communauté</option><option>Éducation</option><option>Événements</option><option>Divertissement</option><option>Sport</option><option>Économie</option><option>Technologie</option></select></div>
+      <div><label for="mediaFiles">Photos et vidéos</label><input id="mediaFiles" type="file" accept="image/*,video/*" multiple><p class="hint">Images et vidéos, jusqu’à 50 Mo par fichier. Vous pouvez en sélectionner plusieurs.</p></div>
+      <div class="field-full"><label for="postDescription">Description / texte de la publication</label><textarea id="postDescription" maxlength="10000" placeholder="Rédigez le texte de votre publication…"></textarea><p class="hint">Maximum 10 000 caractères. Le titre et la description seront affichés sur le site public.</p></div>
+     </div>
+     <div id="mediaHelp" class="hint">L’ordre des fichiers ci-dessous sera l’ordre du carrousel visible sur le site.</div>
+     <div id="previewList" class="media-preview"></div>
+     <div class="form-actions"><button class="btn" type="submit" id="publishBtn">Publier maintenant</button><button class="btn secondary" type="button" id="draftBtn">Enregistrer comme brouillon</button><button class="btn ghost" type="button" id="cancelEditBtn" hidden>Annuler la modification</button></div>
+    </form>
+    <div id="editorMessage" class="notice" hidden role="status"></div>
+   </section>
+  </section>
+
+  <section id="postsView" class="view" hidden>
+   <section class="panel">
+    <div class="panel-head"><div><h2>Toutes les publications</h2><p class="panel-sub">Modifiez, publiez, dépubliez ou supprimez vos contenus.</p></div><button class="btn" data-go="editor">＋ Nouvelle publication</button></div>
+    <div class="toolbar" style="margin-bottom:15px"><input id="postSearch" type="search" placeholder="Rechercher par titre…"><select id="postStatusFilter"><option value="all">Tous les statuts</option><option value="published">Publiées</option><option value="draft">Brouillons</option></select><button class="btn secondary" id="refreshPostsBtn">Actualiser</button></div>
+    <div id="postsList" class="post-list"><div class="empty">Chargement…</div></div>
+   </section>
+  </section>
+
+  <section id="commentsView" class="view" hidden>
+   <section class="panel">
+    <div class="panel-head"><div><h2>Gestion des commentaires</h2><p class="panel-sub">Consultez les messages publiés, masquez les contenus inappropriés ou supprimez le spam.</p></div><button class="btn secondary" id="refreshCommentsBtn">Actualiser</button></div>
+    <div class="toolbar" style="margin-bottom:15px"><input id="commentSearch" type="search" placeholder="Rechercher un commentaire…"><select id="commentStatusFilter"><option value="all">Tous les statuts</option><option value="approved">Visibles</option><option value="pending">En attente / masqués</option></select></div>
+    <div id="commentsList" class="comment-list"><div class="empty">Chargement…</div></div>
+   </section>
+  </section>
+ </main>
+</div>
+</div>
+<script>
+"use strict";
+const SUPABASE_URL="https://hgaexzykqidavddifkdr.supabase.co";
+const SUPABASE_KEY="sb_publishable_09W3S6wXIvxhmi6d_nWbyQ_MhhGFnZD";
+const BUCKET="kominova-media",MAX_FILE_SIZE=50*1024*1024;
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let currentUser=null,allPosts=[],allComments=[],selectedFiles=[],existingMedia=[],activeView="dashboard";
+const loginPanel=$("loginPanel"),adminApp=$("adminApp"),loginError=$("loginError"),editorMessage=$("editorMessage");
+function escapeText(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showEditorMessage(message,type=""){editorMessage.textContent=message;editorMessage.className="notice"+(type?" "+type:"");editorMessage.hidden=false;}
+function clearEditorMessage(){editorMessage.hidden=true;editorMessage.textContent="";}
+function formatDate(value){if(!value)return "Date inconnue";const d=new Date(value);return Number.isNaN(d.getTime())?"Date inconnue":d.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});}
+function storagePathFromUrl(url){try{const marker="/storage/v1/object/public/"+BUCKET+"/";const i=String(url||"").indexOf(marker);return i<0?null:decodeURIComponent(url.slice(i+marker.length));}catch{return null;}}
+function setLoggedIn(user){currentUser=user;$("sideUser").textContent=user?.email||"Administrateur";loginPanel.hidden=true;adminApp.hidden=false;$("logoutBtn").hidden=false;$("todayDate").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});}
+function setLoggedOut(){currentUser=null;loginPanel.hidden=false;adminApp.hidden=true;$("logoutBtn").hidden=true;}
+async function verifySession(){
+ const {data:{session},error}=await db.auth.getSession();if(error)throw error;
+ if(!session){setLoggedOut();return false;}
+ const {data,error:adminError}=await db.rpc("is_admin");
+ if(adminError)throw adminError;
+ if(data!==true){await db.auth.signOut();setLoggedOut();loginError.textContent="Ce compte ne possède pas les droits administrateur.";return false;}
+ setLoggedIn(session.user);return true;
+}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();loginError.textContent="";const btn=$("loginBtn");btn.disabled=true;btn.textContent="Connexion en cours…";
+ try{const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;if(await verifySession())await refreshDashboard();}
+ catch(err){loginError.textContent="Connexion impossible : "+err.message;}
+ finally{btn.disabled=false;btn.textContent="Se connecter";}
+});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();setLoggedOut();});
+db.auth.onAuthStateChange((_event,session)=>{if(!session)setLoggedOut();});
+
+function navigate(view){
+ activeView=view;
+ const names={dashboard:"Vue d’ensemble",editor:"Nouvelle publication",posts:"Publications",comments:"Commentaires",analytics:"Statistiques"};
+ document.querySelectorAll(".view").forEach(el=>el.hidden=true);
+ $(view+"View").hidden=false;$("crumb").textContent=names[view];$("pageTitle").textContent=names[view];
+ $("pageSubtitle").textContent=({dashboard:"Suivez et gérez l’activité éditoriale de KOMINOVA.",editor:"Préparez vos contenus et gérez leurs médias.",posts:"Gérez les publications et leur visibilité.",comments:"Gérez les échanges avec les visiteurs.",analytics:"Suivez les vues et les contenus consultés."})[view];
+ document.querySelectorAll(".nav-item").forEach(btn=>btn.classList.toggle("active",btn.dataset.view===view));
+ if(view==="posts")renderPosts();if(view==="comments")renderComments();if(view==="analytics")loadAnalytics();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-view]").forEach(btn=>btn.addEventListener("click",()=>navigate(btn.dataset.view)));
+document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>navigate(btn.dataset.go)));
+
+async function loadPosts(){
+ const {data,error}=await db.from("posts").select("id,title,description,media_url,media_type,category,status,created_at,updated_at").order("created_at",{ascending:false});
+ if(error)throw error;allPosts=data||[];
+ const ids=allPosts.map(p=>p.id);let rows=[];
+ if(ids.length){const {data:media,error:mediaError}=await db.from("post_media").select("id,post_id,media_url,media_type,sort_order,alt_text").in("post_id",ids).order("sort_order",{ascending:true});if(mediaError)throw mediaError;rows=media||[];}
+ const map=new Map();rows.forEach(m=>{if(!map.has(m.post_id))map.set(m.post_id,[]);map.get(m.post_id).push(m);});
+ allPosts.forEach(p=>p._media=map.get(p.id)||[{media_url:p.media_url,media_type:p.media_type,sort_order:0}]);
+}
+async function loadComments(){
+ const {data,error}=await db.from("comments").select("id,post_id,author_name,content,status,created_at,parent_id").order("created_at",{ascending:false}).limit(500);
+ if(error)throw error;allComments=data||[];
+}
+async function refreshDashboard(){
+ try{
+  await loadPosts();
+  const published=allPosts.filter(p=>p.status==="published").length,drafts=allPosts.filter(p=>p.status!=="published").length;
+  $("statPublished").textContent=published;$("statDrafts").textContent=drafts;
+  const weekStart=new Date(Date.now()-7*86400000).toISOString();
+  const [commentCount,likeCount,viewCount,weekViewCount]=await Promise.all([
+   db.from("comments").select("id",{count:"exact",head:true}),
+   db.from("likes").select("id",{count:"exact",head:true}),
+   db.from("post_views").select("id",{count:"exact",head:true}),
+   db.from("post_views").select("id",{count:"exact",head:true}).gte("viewed_at",weekStart)
+  ]);
+  $("statComments").textContent=commentCount.error?"—":(commentCount.count??0);
+  $("statLikes").textContent=likeCount.error?"—":(likeCount.count??0);
+  $("statViews").textContent=viewCount.error?"—":(viewCount.count??0);
+  $("statWeekViews").textContent=weekViewCount.error?"—":(weekViewCount.count??0);
+  if(viewCount.error){$("statViews").title="Exécutez le script SQL KOMINOVA_VIEWS_SETUP.sql dans Supabase.";$("statWeekViews").title="Configuration des vues requise.";}
+  renderRecent();
+ }catch(err){$("recentPosts").innerHTML='<div class="empty">Erreur de chargement : '+escapeText(err.message)+'</div>';}
+}
+async function loadAnalytics(){
+ const root=$("topViewedPosts"),daily=$("viewsDaily"),notice=$("analyticsNotice");
+ root.replaceChildren();daily.replaceChildren();notice.hidden=true;
+ const start=new Date(Date.now()-30*86400000);start.setHours(0,0,0,0);
+ try{
+  const [allCount,recent]=await Promise.all([
+   db.from("post_views").select("id",{count:"exact",head:true}),
+   db.from("post_views").select("post_id,visitor_id,viewed_at",{count:"exact"}).gte("viewed_at",start.toISOString()).order("viewed_at",{ascending:false}).limit(10000)
+  ]);
+  if(allCount.error)throw allCount.error;if(recent.error)throw recent.error;
+  const rows=recent.data||[];$("analyticsAll").textContent=String(allCount.count??0);$("analytics30").textContent=String(recent.count??rows.length);$("analyticsVisitors").textContent=String(new Set(rows.map(r=>r.visitor_id)).size);
+  const counts=new Map();const perDay=new Map();
+  rows.forEach(row=>{counts.set(row.post_id,(counts.get(row.post_id)||0)+1);const key=new Date(row.viewed_at).toISOString().slice(0,10);perDay.set(key,(perDay.get(key)||0)+1);});
+  const sorted=[...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const titles=new Map(allPosts.map(p=>[p.id,p]));
+  if(!sorted.length){root.innerHTML='<div class="empty">Aucune vue enregistrée pour le moment.</div>';}
+  sorted.forEach(([id,count])=>{
+   const post=titles.get(id);const row=document.createElement("article");row.className="post-row";
+   const thumb=document.createElement("img");thumb.className="post-thumb";thumb.src=post?._media?.[0]?.media_url||post?.media_url||"";thumb.alt="";thumb.onerror=()=>thumb.style.visibility="hidden";
+   const info=document.createElement("div");info.className="post-info";const title=document.createElement("strong");title.textContent=post?.title||"Publication supprimée";const meta=document.createElement("small");meta.textContent="Vues sur 30 jours";info.append(title,meta);
+   const number=document.createElement("strong");number.textContent=count.toLocaleString("fr-FR")+" vues";row.append(thumb,info,number);root.appendChild(row);
+  });
+  const days=[];for(let i=29;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const key=d.toISOString().slice(0,10);days.push({key,label:d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}),count:perDay.get(key)||0});}
+  const max=Math.max(1,...days.map(d=>d.count));
+  days.forEach(day=>{const item=document.createElement("div");item.className="view-day";item.title=day.key+" : "+day.count+" vues";const n=document.createElement("strong");n.textContent=day.count?String(day.count):"";const bar=document.createElement("div");bar.className="view-bar";bar.style.height=Math.max(3,day.count/max*92)+"px";const label=document.createElement("small");label.textContent=day.label;item.append(n,bar,label);daily.appendChild(item);});
+ }catch(err){root.innerHTML='<div class="empty">Les statistiques de vues ne sont pas encore configurées.</div>';daily.replaceChildren();notice.textContent="Pour activer les vues, exécutez une seule fois le fichier KOMINOVA_VIEWS_SETUP.sql dans Supabase → SQL Editor. Détail : "+err.message;notice.hidden=false;}
+}
+$("refreshAnalyticsBtn")?.addEventListener("click",loadAnalytics);
+
+function renderRecent(){
+ const root=$("recentPosts");root.replaceChildren();const recent=allPosts.slice(0,5);
+ if(!recent.length){root.innerHTML='<div class="empty">Aucune publication pour le moment.</div>';return;}
+ recent.forEach(post=>root.appendChild(makePostRow(post,true)));
+}
+function makePostRow(post,compact=false){
+ const row=document.createElement("article");row.className="post-row";
+ const img=document.createElement("img");img.className="post-thumb";img.src=post._media?.[0]?.media_url||post.media_url||"";img.alt="";img.onerror=()=>{img.style.visibility="hidden";};
+ const info=document.createElement("div");info.className="post-info";
+ const title=document.createElement("strong");title.textContent=post.title;
+ const meta=document.createElement("small");meta.textContent=(post.category||"Général")+" · "+formatDate(post.created_at);
+ const status=document.createElement("span");status.className="status "+(post.status==="published"?"published":"draft");status.textContent=post.status==="published"?"● Publiée":"● Brouillon";
+ info.append(title,meta,status);
+ const actions=document.createElement("div");actions.className="post-actions";
+ const edit=document.createElement("button");edit.className="btn secondary";edit.textContent="Modifier";edit.addEventListener("click",()=>openEdit(post));
+ const toggle=document.createElement("button");toggle.className="btn secondary";toggle.textContent=post.status==="published"?"Dépublier":"Publier";toggle.addEventListener("click",()=>changeStatus(post,post.status==="published"?"draft":"published"));
+ const del=document.createElement("button");del.className="btn danger";del.textContent="Supprimer";del.addEventListener("click",()=>deletePost(post));
+ actions.append(edit,toggle,del);row.append(img,info,actions);
+ if(compact){toggle.hidden=true;del.hidden=true;}
+ return row;
+}
+function renderPosts(){
+ const root=$("postsList");root.replaceChildren();
+ const query=$("postSearch").value.trim().toLocaleLowerCase("fr"),filter=$("postStatusFilter").value;
+ const posts=allPosts.filter(p=>(filter==="all"||p.status===filter)&&(!query||[p.title,p.description,p.category].join(" ").toLocaleLowerCase("fr").includes(query)));
+ if(!posts.length){root.innerHTML='<div class="empty">Aucune publication ne correspond à votre recherche.</div>';return;}
+ posts.forEach(p=>root.appendChild(makePostRow(p)));
+}
+$("postSearch").addEventListener("input",renderPosts);$("postStatusFilter").addEventListener("change",renderPosts);
+$("refreshPostsBtn").addEventListener("click",async()=>{try{await loadPosts();renderPosts();}catch(e){alert("Actualisation impossible : "+e.message);}});
+$("refreshCommentsBtn").addEventListener("click",async()=>{try{await loadComments();renderComments();}catch(e){alert("Actualisation impossible : "+e.message);}});
+
+function renderComments(){
+ const root=$("commentsList");root.replaceChildren();const query=$("commentSearch").value.trim().toLocaleLowerCase("fr"),filter=$("commentStatusFilter").value;
+ const comments=allComments.filter(c=>(filter==="all"||c.status===filter)&&(!query||[c.author_name,c.content].join(" ").toLocaleLowerCase("fr").includes(query)));
+ if(!comments.length){root.innerHTML='<div class="empty">Aucun commentaire pour ce filtre.</div>';return;}
+ const titleMap=new Map(allPosts.map(p=>[p.id,p.title]));
+ comments.forEach(c=>{
+  const card=document.createElement("article");card.className="comment-row";
+  const top=document.createElement("div");top.className="comment-top";
+  const author=document.createElement("strong");author.textContent=c.author_name||"Visiteur";
+  const date=document.createElement("small");date.textContent=formatDate(c.created_at);
+  top.append(author,date);
+  const text=document.createElement("p");text.className="comment-text";text.textContent=c.content;
+  const meta=document.createElement("div");meta.className="comment-meta";meta.textContent="Publication : "+(titleMap.get(c.post_id)||"Publication supprimée")+" · "+(c.status==="approved"?"Visible":"Masqué / en attente");
+  const actions=document.createElement("div");actions.className="comment-actions";
+  const toggle=document.createElement("button");toggle.className="btn secondary";toggle.textContent=c.status==="approved"?"Masquer":"Rendre visible";toggle.addEventListener("click",()=>setCommentStatus(c,c.status==="approved"?"pending":"approved"));
+  const del=document.createElement("button");del.className="btn danger";del.textContent="Supprimer";del.addEventListener("click",()=>deleteComment(c));
+  actions.append(toggle,del);card.append(top,text,meta,actions);root.appendChild(card);
+ });
+}
+$("commentSearch").addEventListener("input",renderComments);$("commentStatusFilter").addEventListener("change",renderComments);
+async function setCommentStatus(comment,status){
+ const {error}=await db.from("comments").update({status}).eq("id",comment.id);if(error){alert("Modification impossible : "+error.message);return;}
+ await loadComments();renderComments();$("statComments").textContent=allComments.length;
+}
+async function deleteComment(comment){
+ if(!confirm("Supprimer définitivement ce commentaire ?"))return;
+ const {error}=await db.from("comments").delete().eq("id",comment.id);if(error){alert("Suppression impossible : "+error.message);return;}
+ await loadComments();renderComments();$("statComments").textContent=allComments.length;
+}
+
+function clearPreview(){const root=$("previewList");root.replaceChildren();}
+function renderPreview(){
+ clearPreview();const root=$("previewList");
+ if(!selectedFiles.length&&!existingMedia.length){root.innerHTML='<div class="empty" style="grid-column:1/-1">Aucun média sélectionné.</div>';return;}
+ if(existingMedia.length&&!selectedFiles.length){
+  const note=document.createElement("div");note.className="hint";note.style.gridColumn="1/-1";note.textContent="Médias actuellement associés à cette publication. Sélectionner de nouveaux fichiers remplacera l’ensemble de ces médias.";root.append(note);
+  existingMedia.forEach((m,i)=>root.appendChild(makeMediaCard(m,i,false)));
+ }
+ selectedFiles.forEach((file,i)=>root.appendChild(makeMediaCard({file,name:file.name,type:file.type},i,true)));
+}
+function makeMediaCard(item,index,isNew){
+ const card=document.createElement("div");card.className="media-card";let media;
+ if(isNew){const url=URL.createObjectURL(item.file);if(item.file.type.startsWith("video/")){media=document.createElement("video");media.src=url;media.muted=true;media.playsInline=true;}else{media=document.createElement("img");media.src=url;}}
+ else if(item.media_type==="video"){media=document.createElement("video");media.src=item.media_url;media.muted=true;media.playsInline=true;}
+ else{media=document.createElement("img");media.src=item.media_url;media.alt=item.alt_text||"";}
+ media.onerror=()=>{media.style.opacity=".2";};const actions=document.createElement("div");actions.className="media-actions";
+ const up=document.createElement("button");up.type="button";up.textContent="↑";up.disabled=index===0;up.addEventListener("click",()=>moveMedia(index,-1,isNew));
+ const down=document.createElement("button");down.type="button";down.textContent="↓";down.disabled=index===(isNew?selectedFiles:existingMedia).length-1;down.addEventListener("click",()=>moveMedia(index,1,isNew));
+ const remove=document.createElement("button");remove.type="button";remove.textContent="Retirer";remove.addEventListener("click",()=>{if(isNew){selectedFiles.splice(index,1);$("mediaFiles").value="";}else existingMedia.splice(index,1);renderPreview();});
+ actions.append(up,down,remove);const name=document.createElement("div");name.className="media-name";name.textContent=isNew?item.file.name:(item.alt_text||("Média "+(index+1)));
+ card.append(media,actions,name);return card;
+}
+function moveMedia(index,delta,isNew){const list=isNew?selectedFiles:existingMedia;const target=index+delta;if(target<0||target>=list.length)return;[list[index],list[target]]=[list[target],list[index]];renderPreview();}
+$("mediaFiles").addEventListener("change",()=>{
+ const valid=[];for(const f of [...$("mediaFiles").files]){
+  if(!f.type.startsWith("image/")&&!f.type.startsWith("video/")){alert("Format non pris en charge : "+f.name);continue;}
+  if(f.size>MAX_FILE_SIZE){alert("Fichier supérieur à 50 Mo : "+f.name);continue;}
+  valid.push(f);
+ }
+ selectedFiles=valid;renderPreview();
+});
+function resetEditor(){
+ $("postForm").reset();$("editingId").value="";selectedFiles=[];existingMedia=[];clearPreview();$("editorTitle").textContent="Créer une publication";$("publishBtn").textContent="Publier maintenant";$("cancelEditBtn").hidden=true;clearEditorMessage();renderPreview();
+}
+$("resetEditorBtn").addEventListener("click",resetEditor);$("cancelEditBtn").addEventListener("click",()=>{resetEditor();navigate("posts");});
+function openEdit(post){
+ $("editingId").value=post.id;$("postTitle").value=post.title||"";$("postDescription").value=post.description||"";
+ $("postCategory").value=post.category||"Général";existingMedia=(post._media||[]).map(m=>({...m}));selectedFiles=[];$("mediaFiles").value="";
+ $("editorTitle").textContent="Modifier la publication";$("publishBtn").textContent=post.status==="published"?"Enregistrer les modifications":"Enregistrer et publier";$("cancelEditBtn").hidden=false;clearEditorMessage();renderPreview();navigate("editor");
+}
+function safeFileName(name){return name.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90);}
+async function uploadFiles(files){
+ const uploaded=[];
+ try{
+  for(let i=0;i<files.length;i++){
+   const file=files[i],path=currentUser.id+"/"+Date.now()+"_"+i+"_"+safeFileName(file.name);
+   const {error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
+   if(error)throw error;
+   const {data}=db.storage.from(BUCKET).getPublicUrl(path);
+   uploaded.push({media_url:data.publicUrl,media_type:file.type.startsWith("video/")?"video":"image",sort_order:i,alt_text:file.name,storage_path:path});
+  }
+  return uploaded;
+ }catch(error){await cleanupUploads(uploaded);throw error;}
+}
+async function cleanupUploads(items){const paths=items.map(x=>x.storage_path).filter(Boolean);if(paths.length)await db.storage.from(BUCKET).remove(paths);}
+async function savePost(status){
+ clearEditorMessage();const id=$("editingId").value,title=$("postTitle").value.trim(),description=$("postDescription").value.trim(),category=$("postCategory").value;
+ if(!title){showEditorMessage("Le titre est obligatoire.","error");return;}
+ if(!id&&!selectedFiles.length){showEditorMessage("Ajoutez au moins une photo ou une vidéo pour créer une publication.","error");return;}
+ if(id&&!selectedFiles.length&&!existingMedia.length){showEditorMessage("Cette publication doit contenir au moins un média.","error");return;}
+ const buttons=[$("publishBtn"),$("draftBtn")];buttons.forEach(b=>b.disabled=true);$("publishBtn").textContent="Enregistrement…";
+ let uploaded=[],createdPostId=null;
+ try{
+  let media=existingMedia;
+  if(selectedFiles.length){uploaded=await uploadFiles(selectedFiles);media=uploaded;}
+  const first=media[0],payload={title,description,category,status,media_url:first.media_url,media_type:first.media_type,updated_at:new Date().toISOString()};
+  let postId=id;
+  if(id){
+   const {error}=await db.from("posts").update(payload).eq("id",id);if(error)throw error;
+   {
+    const previous=(allPosts.find(p=>p.id===id)?._media||[]);
+    const {error:delErr}=await db.from("post_media").delete().eq("post_id",id);if(delErr)throw delErr;
+    const rows=media.map((m,i)=>({post_id:id,media_url:m.media_url,media_type:m.media_type,sort_order:i,alt_text:m.alt_text||null}));
+    const {error:insErr}=await db.from("post_media").insert(rows);if(insErr)throw insErr;
+    const kept=new Set(media.map(m=>m.media_url));
+    const obsolete=[...new Set(previous.filter(m=>!kept.has(m.media_url)).map(m=>storagePathFromUrl(m.media_url)).filter(Boolean))];
+    if(obsolete.length)await db.storage.from(BUCKET).remove(obsolete);
+   }
+  }else{
+   payload.created_by=currentUser.id;
+   const {data,error}=await db.from("posts").insert(payload).select("id").single();if(error)throw error;postId=data.id;createdPostId=postId;
+   const rows=media.map((m,i)=>({post_id:postId,media_url:m.media_url,media_type:m.media_type,sort_order:i,alt_text:m.alt_text||null}));
+   const {error:insErr}=await db.from("post_media").insert(rows);if(insErr)throw insErr;
+  }
+  showEditorMessage(status==="published"?"Votre publication est en ligne.":"Votre brouillon a été enregistré.","success");
+  resetEditor();await refreshDashboard();await loadPosts();navigate("posts");
+ }catch(err){
+  if(uploaded.length)await cleanupUploads(uploaded);
+  if(createdPostId)await db.from("posts").delete().eq("id",createdPostId);
+  showEditorMessage("Enregistrement impossible : "+err.message,"error");console.error(err);
+ }finally{buttons.forEach(b=>b.disabled=false);$("publishBtn").textContent=$("editingId").value?"Enregistrer les modifications":"Publier maintenant";}
+}
+$("postForm").addEventListener("submit",e=>{e.preventDefault();savePost("published");});
+$("draftBtn").addEventListener("click",()=>savePost("draft"));
+
+async function changeStatus(post,status){
+ const {error}=await db.from("posts").update({status,updated_at:new Date().toISOString()}).eq("id",post.id);
+ if(error){alert("Modification du statut impossible : "+error.message);return;}
+ await loadPosts();renderPosts();await refreshDashboard();
+}
+async function deletePost(post){
+ if(!confirm("Supprimer définitivement « "+post.title+" » et ses médias ? Cette action est irréversible."))return;
+ const media=post._media||[],paths=[...new Set(media.map(m=>storagePathFromUrl(m.media_url)).filter(Boolean))];
+ const {error}=await db.from("posts").delete().eq("id",post.id);
+ if(error){alert("Suppression impossible : "+error.message);return;}
+ if(paths.length){const {error:storageError}=await db.storage.from(BUCKET).remove(paths);if(storageError)alert("La publication a été supprimée, mais certains fichiers du stockage n’ont pas pu être supprimés : "+storageError.message);}
+ await loadPosts();renderPosts();await refreshDashboard();
+}
+async function start(){
+ try{if(await verifySession()){await refreshDashboard();navigate("dashboard");}}
+ catch(err){setLoggedOut();loginError.textContent="Vérification administrateur impossible : "+err.message;}
+}
+start();
+</script>
+</body>
+  </html>
